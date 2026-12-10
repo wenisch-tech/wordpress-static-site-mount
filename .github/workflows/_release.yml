@@ -1,0 +1,193 @@
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      tag:
+        required: true
+        type: string
+      changelog:
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+
+      - name: Install release tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync zip
+
+      - name: Update plugin version and stable tag
+        run: .github/scripts/set-version.sh "${{ inputs.version }}"
+
+      - name: Update tested WordPress version in readme.txt
+        run: |
+          set -euo pipefail
+
+          WORDPRESS_VERSION="$(
+            curl -fsSL "https://api.wordpress.org/core/version-check/1.7/" |
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["offers"][0]["current"])'
+          )"
+
+          if ! printf '%s\n' "${WORDPRESS_VERSION}" | grep -Eq '^[0-9]+(\.[0-9]+){1,2}$'; then
+            echo "Unexpected WordPress version from API: ${WORDPRESS_VERSION}" >&2
+            exit 1
+          fi
+
+          sed -i "s/^Tested up to:.*/Tested up to: ${WORDPRESS_VERSION}/" readme.txt
+
+      - name: Generate WordPress.org changelog
+        env:
+          RELEASE_CHANGELOG: ${{ inputs.changelog }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+
+          printf '%s\n' "${RELEASE_CHANGELOG}" > /tmp/release-changelog.md
+
+          if ! grep -q '[^[:space:]]' /tmp/release-changelog.md; then
+            echo '* Maintenance release.' > /tmp/release-changelog.md
+          fi
+
+          awk -v version="${VERSION}" '
+            BEGIN {
+              in_changelog = 0
+              skipping_version = 0
+            }
+            /^== Changelog ==$/ {
+              in_changelog = 1
+              print
+              next
+            }
+            /^== [^=].* ==$/ {
+              if (in_changelog) {
+                in_changelog = 0
+              }
+              skipping_version = 0
+              print
+              next
+            }
+            in_changelog && $0 == "= " version " =" {
+              skipping_version = 1
+              next
+            }
+            skipping_version && /^= .* =$/ {
+              skipping_version = 0
+            }
+            skipping_version {
+              next
+            }
+            { print }
+          ' readme.txt > readme.txt.clean
+          mv readme.txt.clean readme.txt
+
+          awk -v version="${VERSION}" -v changelog_file="/tmp/release-changelog.md" '
+            /^== Changelog ==$/ {
+              print
+              print ""
+              print "= " version " ="
+              while ((getline line < changelog_file) > 0) {
+                print line
+              }
+              close(changelog_file)
+              next
+            }
+            { print }
+          ' readme.txt > readme.txt.tmp
+          mv readme.txt.tmp readme.txt
+
+          awk '
+            /^== Changelog ==$/ {
+              in_changelog = 1
+              print
+              next
+            }
+            /^== [^=].* ==$/ {
+              if (in_changelog) {
+                exit
+              }
+            }
+            in_changelog {
+              print
+            }
+          ' readme.txt > changelog.txt
+
+      - name: Commit release version and changelog
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          TAG="${{ inputs.tag }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add stasimo-static-site-mount.php readme.txt changelog.txt
+
+          if git diff --cached --quiet; then
+            echo "No release metadata changes to commit."
+          else
+            git commit -m "chore(release): ${VERSION} [skip ci]"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
+          HEAD_SHA="$(git rev-parse HEAD)"
+          REMOTE_TAG_SHA="$(git ls-remote --refs origin "refs/tags/${TAG}" | awk '{print $1}')"
+
+          if [ -n "${REMOTE_TAG_SHA}" ]; then
+            if [ "${REMOTE_TAG_SHA}" = "${HEAD_SHA}" ]; then
+              echo "Tag ${TAG} already exists on the release commit."
+              exit 0
+            fi
+            echo "Remote tag ${TAG} already exists on ${REMOTE_TAG_SHA}, expected ${HEAD_SHA}."
+            exit 1
+          fi
+
+          if git show-ref --verify --quiet "refs/tags/${TAG}"; then
+            git tag -d "${TAG}"
+          fi
+
+          git tag -a "${TAG}" -m "Release ${VERSION}"
+          git push origin "refs/tags/${TAG}"
+
+      - name: Create plugin ZIP
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          ARCHIVE="stasimo-static-site-mount-${VERSION}.zip"
+          .github/scripts/build-zip.sh "${VERSION}" "${ARCHIVE}"
+          echo "archive=${ARCHIVE}" >> "$GITHUB_ENV"
+          ls -lh "${ARCHIVE}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Stasimo - Static Site Mount ${{ inputs.tag }}
+          body: |
+            ## Stasimo - Static Site Mount ${{ inputs.tag }}
+
+            ${{ inputs.changelog }}
+
+            ### Installation
+
+            1. Download `stasimo-static-site-mount-${{ inputs.version }}.zip` below
+            2. In your WordPress admin go to **Plugins → Add New → Upload Plugin**
+            3. Upload the ZIP file and activate the plugin
+            4. Navigate to **Static Sites** in the admin sidebar to add your first mount
+          files: ${{ env.archive }}
+          draft: false
+          prerelease: false

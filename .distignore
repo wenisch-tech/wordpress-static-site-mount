@@ -1,6 +1,11 @@
 .git
+.github
 .gitignore
 .distignore
+.ada
+.idea
+.vscode
+renovate.json
 tests
 bin
 assets/src
