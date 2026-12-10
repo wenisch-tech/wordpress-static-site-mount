@@ -4,7 +4,7 @@ Tags: static site, documentation, docusaurus, mkdocs, seo
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +41,7 @@ Pages are served, but the header and footer wrapper needs a block theme. Use the
 JavaScript apps such as Docusaurus embed their base URL in the bundle. The plugin does not rewrite bundles.
 
 = Is it safe? =
-By default a mount is filtered: pages go through wp_kses() and their scripts are removed. A Trusted mount serves the build as it is, including its JavaScript, so it should only be used for sites you built yourself. Managing mounts, trusted or not, needs the manage_options and unfiltered_html capabilities (on multisite only super admins). Uploads are limited to allow-listed file types, unsafe paths are refused, and files are served only through WordPress. Code files of a build (HTML, JavaScript, CSS, JSON, SVG, WebAssembly) are stored in the database and never written to the filesystem. Only media files (images, fonts, PDF, video) are written, to the stasimo-static-site-mount folder in the uploads directory. These are public files, like any other media in the uploads directory. The plugin writes no .htaccess, index.php or other helper files.
+By default a mount is filtered: pages go through wp_kses() and their scripts are removed. A Trusted mount serves the build as it is, including its JavaScript, so it should only be used for sites you built yourself. Managing mounts, trusted or not, needs the manage_options and unfiltered_html capabilities (on multisite only super admins). Uploads are limited to allow-listed file types, unsafe paths are refused, and files are served only through WordPress. By default a build is written to the stasimo-static-site-mount folder in the uploads directory. Files there are public, like any other upload, and can be fetched directly, without the filtering. With the per-mount option Store in database, the code files of a build (HTML, JavaScript, CSS, JSON, SVG, WebAssembly) are stored in the database instead and never written to the filesystem; only media files (images, fonts, PDF, video) are written to that folder. The plugin writes no .htaccess, index.php or other helper files.
 
 = Does the plugin contact external servers? =
 No. It makes no external requests and collects no personal data.
@@ -62,7 +62,11 @@ The complete source, the logo and banner generators and the Docker test setup ar
 
 == Changelog ==
 
+= 0.3.1 =
+* Builds are stored in the stasimo-static-site-mount folder of the uploads directory (resolved with wp_upload_dir()). No .htaccess or index.php is written.
+* New per-mount option Store in database: the code files of a build (HTML, JavaScript, CSS, JSON, SVG, WebAssembly) are stored in the database and only media files are written to the uploads folder.
+* Removed the per-mount folder option and the stasimo_base_dir and stasimo_allow_external_dirs filters.
+* Deleting the plugin removes its table, options and build folder.
+
 = 0.3.0 =
 * First public release.
-* Code files of a build are stored in the database; only media files are written to the stasimo-static-site-mount folder of the uploads directory (resolved with wp_upload_dir()).
-* Deleting the plugin removes its table, options and media folder.

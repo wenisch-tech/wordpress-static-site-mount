@@ -46,7 +46,7 @@ trailingSlash: true,
 
 MkDocs: `site_url: https://example.com/docs/my-project/`
 
-Other generators have an equivalent (Hugo: `baseURL`). Then go to Static Sites, Mounts, Add mount, and fill in a name (`my-project`), the URL prefix (`docs/my-project`) and the type. Choose a generator's type if there is one (Docusaurus, MkDocs Material), otherwise "Generic static site". Set *Page content* to *Trusted* if the site needs its own JavaScript, which Docusaurus and MkDocs do for search and menus. Two optional fields are worth knowing about: the localStorage key your theme uses for light/dark, and the height of your header if it is fixed at the top (the content is pushed down by that much).
+Other generators have an equivalent (Hugo: `baseURL`). Then go to Static Sites, Mounts, Add mount, and fill in a name (`my-project`), the URL prefix (`docs/my-project`) and the type. Choose a generator's type if there is one (Docusaurus, MkDocs Material), otherwise "Generic static site". Set *Page content* to *Trusted* if the site needs its own JavaScript, which Docusaurus and MkDocs do for search and menus. By default the build is stored in the uploads directory; tick *Store in database* to keep its code in the database instead (see Security). Two optional fields are worth knowing about: the localStorage key your theme uses for light/dark, and the height of your header if it is fixed at the top (the content is pushed down by that much).
 
 ## Deploy from CI
 
@@ -70,7 +70,7 @@ The zip can have its files at the top level or inside one folder. If the build h
 | `POST /wp-json/stasimo/v1/mounts/<name>/deploy` | deploy a zip as the new live build, re-index |
 | `POST /wp-json/stasimo/v1/mounts/<name>/reindex` | rebuild the page index (titles, descriptions, sitemap) of the live build |
 
-WP-CLI: `wp stasimo list`, `add`, `deploy`, `reindex`. Pass `--trusted` to `add` for a trusted mount, and `"trusted": true` in the JSON of the PUT request.
+WP-CLI: `wp stasimo list`, `add`, `deploy`, `reindex`. Pass `--trusted` to `add` for a trusted mount, and `"trusted": true` in the JSON of the PUT request. Likewise `--store-db` and `"store_db": true` store the build's code in the database.
 
 ## Mount settings
 
@@ -80,6 +80,7 @@ WP-CLI: `wp stasimo list`, `add`, `deploy`, `reindex`. Pass `--trusted` to `add`
 | URL prefix | where the site appears, e.g. `docs/my-project`; must match the build's base URL |
 | Type | a preset for a known generator (Docusaurus, MkDocs Material) or generic static site |
 | Page content | *Filtered* (default) or *Trusted*, see above. Setting it needs the same capabilities as deploying |
+| Storage | uploads folder (default), or *Store in database* for the code files, see Security. Applies from the next deploy |
 | Hide elements | extra CSS selectors to hide (safe for JavaScript apps) |
 | Remove elements | simple selectors (`tag`, `#id`, `.class`, spaces) removed on the server |
 | Space for a fixed header | pixels of padding for a fixed theme header |
@@ -109,9 +110,11 @@ By default a mount is *Filtered*: the uploaded pages are passed through `wp_kses
 
 A *Trusted* mount serves the build as it is, HTML and JavaScript from your own domain. Whoever can deploy to it can run script on your site, so only trust builds you made yourself. Managing mounts, trusted or not, needs both `manage_options` and `unfiltered_html`; this is the same trust WordPress gives to post content written by such a user. On multisite, site admins don't have the second capability, so only super admins can use the plugin. For CI, use an Application Password of a dedicated administrator.
 
-Uploads are limited to a list of file types. Names that look executable (`shell.php.png`), paths with `..` or absolute paths, and archives larger than 512 MB unpacked or 50,000 files are refused. Code files of a build (HTML, JavaScript, CSS, JSON, SVG, WebAssembly and other non-media types) are stored in the database table `{prefix}stasimo_files` and are never written to the filesystem. Only media files (images, fonts, PDF, video, plain text) are written, to `stasimo-static-site-mount/<mount>/<build>/` in the uploads directory, resolved with `wp_upload_dir()`. A single code file can be at most 16 MB (less if the database's `max_allowed_packet` is smaller).
+Uploads are limited to a list of file types. Names that look executable (`shell.php.png`), paths with `..` or absolute paths, and archives larger than 512 MB unpacked or 50,000 files are refused. By default a build is written to `stasimo-static-site-mount/<mount>/<build>/` in the uploads directory, resolved with `wp_upload_dir()`.
 
-The media files are public, like any other file in the uploads directory, and can also be fetched directly. The plugin writes no `.htaccess`, `index.php` or other helper files.
+With *Store in database* switched on for a mount, the code files of its builds (HTML, JavaScript, CSS, JSON, SVG, WebAssembly and other non-media types) are stored in the database table `{prefix}stasimo_files` and are never written to the filesystem. Only media files (images, fonts, PDF, video, plain text) are written to the folder above. A single code file can then be at most 16 MB (less if the database's `max_allowed_packet` is smaller). Changing the option applies from the next deploy; the live build keeps working until then.
+
+Files in the uploads directory are public, like any other upload, and can also be fetched directly, without the theme around them and without the *Filtered* treatment. For a filtered mount stored in the folder, this means its raw HTML and scripts can be opened under `/wp-content/uploads/stasimo-static-site-mount/`. Either switch such a mount to *Store in database*, or block the folder in your web server (nginx: `location ^~ /wp-content/uploads/stasimo-static-site-mount/ { deny all; }`). The plugin writes no `.htaccess`, `index.php` or other helper files.
 
 The plugin makes no outgoing requests and stores no personal data.
 
@@ -130,6 +133,7 @@ Report vulnerabilities as a [private security advisory](https://github.com/wenis
 tests/run.sh up            # WordPress + MariaDB in Docker, plugin mounted
 tests/smoke.sh http://localhost:8089 docs/mini
 tests/modes.sh              # filtered and trusted mounts against a hostile page
+tests/storage.sh            # folder and database storage, switching between them
 bin/build-zip.sh           # release zip without tests and dev files
 ```
 

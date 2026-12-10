@@ -1,6 +1,6 @@
 <?php
 /**
- * Remove all plugin data when the plugin is deleted: options, the files table and the media folder in uploads.
+ * Remove all plugin data when the plugin is deleted: options, the files table and the build folder in uploads.
  *
  * @package StaticSiteMount
  */

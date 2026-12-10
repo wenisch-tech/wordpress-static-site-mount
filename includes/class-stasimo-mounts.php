@@ -145,6 +145,7 @@ class Stasimo_Mounts {
 			'sitemap'        => true,
 			'noindex'        => false,
 			'trusted'        => false,
+			'store_db'       => false,
 			'header_offset'  => 0,
 			'host_theme_key' => '',
 		);
@@ -233,7 +234,7 @@ class Stasimo_Mounts {
 			return new WP_Error( 'stasimo_reserved', __( 'That URL prefix is reserved by WordPress.', 'stasimo-static-site-mount' ) );
 		}
 		$m['prefix'] = $prefix;
-		unset( $m['dir'] ); // Removed option: builds are always stored by the plugin.
+		unset( $m['dir'] ); // Removed option: builds are always stored in the plugin's own folder.
 
 		$presets           = self::presets();
 		$m['preset']       = isset( $presets[ $m['preset'] ] ) ? $m['preset'] : 'generic';
@@ -245,6 +246,8 @@ class Stasimo_Mounts {
 		$m['noindex']      = ! empty( $m['noindex'] );
 		// Trusted mounts run the site's own JavaScript and print its markup as it is. Everything else is filtered with wp_kses.
 		$m['trusted']        = ! empty( $m['trusted'] ) && filter_var( $m['trusted'], FILTER_VALIDATE_BOOLEAN );
+		// Where the next deploy puts the build's code: the uploads folder (default) or the database.
+		$m['store_db']       = ! empty( $m['store_db'] ) && filter_var( $m['store_db'], FILTER_VALIDATE_BOOLEAN );
 		$m['header_offset']  = max( 0, min( 400, (int) $m['header_offset'] ) );
 		$m['host_theme_key'] = preg_replace( '/[^A-Za-z0-9_.:-]/', '', (string) $m['host_theme_key'] );
 		return $m;
@@ -282,8 +285,8 @@ class Stasimo_Mounts {
 	}
 
 	/**
-	 * Folder for the media files (images, fonts ...) of all mounts: <uploads>/stasimo-static-site-mount (per site on multisite),
-	 * resolved with wp_upload_dir(). Code files are never written there; they are stored in the database (see Stasimo_Store).
+	 * Folder for the builds of all mounts: <uploads>/stasimo-static-site-mount (per site on multisite), resolved with
+	 * wp_upload_dir(). A mount that stores its build in the database only keeps its media files here (see Stasimo_Store).
 	 *
 	 * @return string Absolute path without trailing slash, or '' if the uploads directory is unknown.
 	 */
@@ -307,8 +310,7 @@ class Stasimo_Mounts {
 	}
 
 	/**
-	 * Create the plugin's media folder in the uploads directory. Only folders are created here: no helper files are written.
-	 * The folder holds public media (images, fonts, video) only; code is stored in the database.
+	 * Create the plugin's folder in the uploads directory. Only folders are created here: no helper files are written.
 	 */
 	public static function prepare_base_dir() {
 		$base = self::base_dir();

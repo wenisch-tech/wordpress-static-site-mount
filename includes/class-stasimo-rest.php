@@ -45,13 +45,14 @@ class Stasimo_Rest {
 						$m           = wp_parse_args( $m, Stasimo_Mounts::defaults() );
 						$idx         = Stasimo_Indexer::get( $slug );
 						$out[ $slug ] = array(
-							'prefix'  => $m['prefix'],
-							'url'     => Stasimo_Mounts::url( $m ),
-							'preset'  => $m['preset'],
-							'enabled' => (bool) $m['enabled'],
-							'trusted' => (bool) $m['trusted'],
-							'pages'   => count( $idx['pages'] ),
-							'indexed' => $idx['time'] ? gmdate( 'c', $idx['time'] ) : null,
+							'prefix'   => $m['prefix'],
+							'url'      => Stasimo_Mounts::url( $m ),
+							'preset'   => $m['preset'],
+							'enabled'  => (bool) $m['enabled'],
+							'trusted'  => (bool) $m['trusted'],
+							'store_db' => (bool) $m['store_db'],
+							'pages'    => count( $idx['pages'] ),
+							'indexed'  => $idx['time'] ? gmdate( 'c', $idx['time'] ) : null,
 						);
 					}
 					return $out;
@@ -74,6 +75,9 @@ class Stasimo_Rest {
 					}
 					if ( $existing && ! isset( $raw['trusted'] ) ) {
 						$raw['trusted'] = $existing['trusted'];
+					}
+					if ( $existing && ! isset( $raw['store_db'] ) ) {
+						$raw['store_db'] = $existing['store_db'];
 					}
 					$m           = Stasimo_Mounts::sanitize( $raw );
 					if ( is_wp_error( $m ) ) {

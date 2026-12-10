@@ -2,9 +2,12 @@
 /**
  * Storage of deployed builds.
  *
- * Code (HTML, JavaScript, CSS, JSON, SVG, WebAssembly ...) is stored in a database table and never written to the filesystem.
- * Only media files (images, fonts, PDF, video, plain text) are written, into
- * <uploads>/stasimo-static-site-mount/<mount>/<build>/. These are public files, like any media in uploads.
+ * By default every file of a build is written to <uploads>/stasimo-static-site-mount/<mount>/<build>/.
+ * A mount with "Store in database" switched on keeps the code (HTML, JavaScript, CSS, JSON, SVG, WebAssembly ...) in a
+ * database table instead and writes only its media files (images, fonts, PDF, video, plain text) to that folder.
+ *
+ * The first letter of a build id records where its code lives ('f' folder, 'b' database), so changing the setting of a
+ * mount takes effect with its next deploy and never breaks the build that is live.
  *
  * @package StaticSiteMount
  */
@@ -12,7 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Storage of deployed builds: code in the database, media in the plugin's uploads folder.
+ * Storage of deployed builds: in the plugin's uploads folder, or code in the database and media in that folder.
  */
 class Stasimo_Store {
 
@@ -22,7 +25,13 @@ class Stasimo_Store {
 	/** Upper limit for one file stored in the database. */
 	const MAX_DB_FILE = 16777216; // 16 MB.
 
-	/** Extensions written to the uploads folder. Every other allowed type is code and goes to the database. */
+	/** First letter of the id of a build whose code is stored in the database. */
+	const DB_BUILD = 'b';
+
+	/** First letter of the id of a build that is stored entirely in the uploads folder. */
+	const FOLDER_BUILD = 'f';
+
+	/** Extensions that are always written to the uploads folder. In a database build every other allowed type goes to the database. */
 	const MEDIA = array( 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'pdf', 'mp4', 'webm', 'txt' );
 
 	/** Create or update the files table {prefix}stasimo_files (per site on multisite). */
@@ -57,7 +66,7 @@ class Stasimo_Store {
 	}
 
 	/**
-	 * Whether a file is media (written to the uploads folder) rather than code (stored in the database).
+	 * Whether a file is media (always written to the uploads folder) rather than code.
 	 *
 	 * @param string $path File path.
 	 * @return bool
@@ -98,20 +107,42 @@ class Stasimo_Store {
 	 */
 	public static function current( $slug ) {
 		$b = get_option( self::option_name( $slug ), '' );
-		return is_string( $b ) && preg_match( '/^b[a-z0-9]{12}$/', $b ) ? $b : '';
+		return is_string( $b ) && preg_match( '/^[bf][a-z0-9]{12}$/', $b ) ? $b : '';
 	}
 
 	/**
 	 * A new, unused build id.
 	 *
+	 * @param bool $in_db Whether the build's code is stored in the database.
 	 * @return string
 	 */
-	public static function new_build() {
-		return 'b' . strtolower( wp_generate_password( 12, false ) );
+	public static function new_build( $in_db = false ) {
+		return ( $in_db ? self::DB_BUILD : self::FOLDER_BUILD ) . strtolower( wp_generate_password( 12, false ) );
 	}
 
 	/**
-	 * Folder of a mount's media files (all builds).
+	 * Whether a build keeps its code in the database.
+	 *
+	 * @param string $build Build id.
+	 * @return bool
+	 */
+	public static function build_in_db( $build ) {
+		return self::DB_BUILD === substr( (string) $build, 0, 1 );
+	}
+
+	/**
+	 * Whether a file of a build is stored in the database (code of a database build) rather than in the uploads folder.
+	 *
+	 * @param string $build Build id.
+	 * @param string $path  File path.
+	 * @return bool
+	 */
+	public static function in_db( $build, $path ) {
+		return self::build_in_db( $build ) && ! self::is_media( $path );
+	}
+
+	/**
+	 * Folder of a mount's files on disk (all builds).
 	 *
 	 * @param string $slug Mount name.
 	 * @return string Absolute path, or '' if the uploads directory is unknown.
@@ -122,13 +153,13 @@ class Stasimo_Store {
 	}
 
 	/**
-	 * Folder of one build's media files.
+	 * Folder of one build's files on disk: all of them in a folder build, only the media in a database build.
 	 *
 	 * @param string $slug  Mount name.
 	 * @param string $build Build id.
 	 * @return string
 	 */
-	public static function media_dir( $slug, $build ) {
+	public static function build_dir( $slug, $build ) {
 		$dir = self::mount_dir( $slug );
 		return '' === $dir ? '' : $dir . '/' . $build;
 	}
@@ -167,7 +198,7 @@ class Stasimo_Store {
 	}
 
 	/**
-	 * Metadata of the first of several paths that exists as a code file in the live build.
+	 * Metadata of the first of several paths that exists as a code file in the database. Always null for a folder build.
 	 *
 	 * @param string   $slug  Mount name.
 	 * @param string[] $paths Candidate paths, in order of preference.
@@ -176,7 +207,7 @@ class Stasimo_Store {
 	public static function find( $slug, array $paths ) {
 		global $wpdb;
 		$build = self::current( $slug );
-		if ( '' === $build || ! $paths ) {
+		if ( '' === $build || ! $paths || ! self::build_in_db( $build ) ) {
 			return null;
 		}
 		$hashes = array_map( 'md5', $paths );
@@ -201,7 +232,7 @@ class Stasimo_Store {
 	}
 
 	/**
-	 * Content of a code file of the live build.
+	 * Content of a code file of the live build, from the database.
 	 *
 	 * @param string $slug Mount name.
 	 * @param string $path Path inside the build.
@@ -210,7 +241,7 @@ class Stasimo_Store {
 	public static function body( $slug, $path ) {
 		global $wpdb;
 		$build = self::current( $slug );
-		if ( '' === $build ) {
+		if ( '' === $build || ! self::build_in_db( $build ) ) {
 			return null;
 		}
 		return $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -228,6 +259,10 @@ class Stasimo_Store {
 		global $wpdb;
 		$build = self::current( $slug );
 		if ( '' === $build ) {
+			return;
+		}
+		if ( ! self::build_in_db( $build ) ) {
+			self::each_page_on_disk( self::build_dir( $slug, $build ), $callback );
 			return;
 		}
 		$last = 0;
@@ -248,6 +283,29 @@ class Stasimo_Store {
 				call_user_func( $callback, $r['path'], (int) $r['mtime'], (string) $r['head'] );
 			}
 		} while ( 200 === $batch );
+	}
+
+	/**
+	 * HTML pages of a folder build: path, mtime and the first 64 KB.
+	 *
+	 * @param string   $dir      Folder of the build.
+	 * @param callable $callback Called with (path, mtime, head) for every page.
+	 */
+	private static function each_page_on_disk( $dir, callable $callback ) {
+		if ( '' === $dir || ! is_dir( $dir ) ) {
+			return;
+		}
+		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY );
+		foreach ( $it as $f ) {
+			if ( $f->isLink() || ! $f->isFile() || 'html' !== strtolower( $f->getExtension() ) ) {
+				continue;
+			}
+			$rel    = ltrim( str_replace( '\\', '/', substr( $f->getPathname(), strlen( $dir ) ) ), '/' );
+			$handle = $f->openFile( 'rb' );
+			$head   = (string) $handle->fread( 65536 );
+			$handle = null;
+			call_user_func( $callback, $rel, (int) $f->getMTime(), $head );
+		}
 	}
 
 	/**
@@ -298,7 +356,7 @@ class Stasimo_Store {
 	public static function discard( $slug, $build ) {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}stasimo_files WHERE mount = %s AND build = %s", $slug, $build ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$dir = self::media_dir( $slug, $build );
+		$dir = self::build_dir( $slug, $build );
 		if ( '' !== $dir ) {
 			Stasimo_Files::remove_dir( $dir );
 		}

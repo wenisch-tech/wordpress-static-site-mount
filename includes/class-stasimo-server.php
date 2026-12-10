@@ -123,7 +123,7 @@ class Stasimo_Server {
 	 *
 	 * @param array  $m   Mount.
 	 * @param string $rel Path relative to the mount, as requested.
-	 * @return array|null {path:string, dir_index:bool, file:string|null (media file on disk), size:int, mtime:int, etag:string}
+	 * @return array|null {path:string, dir_index:bool, file:string|null (file on disk, null for one in the database), size:int, mtime:int, etag:string}
 	 */
 	public static function resolve( array $m, $rel ) {
 		if ( false !== strpos( $rel, "\0" ) || false !== strpos( $rel, '\\' ) ) {
@@ -149,8 +149,17 @@ class Stasimo_Server {
 				unset( $cands[ $c ] );
 			}
 		}
-		$code  = array_filter( array_keys( $cands ), array( __CLASS__, 'is_code' ) );
-		$found = $code ? Stasimo_Store::find( $m['slug'], array_values( $code ) ) : null;
+		$build = Stasimo_Store::current( $m['slug'] );
+		if ( '' === $build ) {
+			return null;
+		}
+		$in_db = array();
+		foreach ( array_keys( $cands ) as $c ) {
+			if ( Stasimo_Store::in_db( $build, $c ) ) {
+				$in_db[] = $c;
+			}
+		}
+		$found = $in_db ? Stasimo_Store::find( $m['slug'], $in_db ) : null;
 		foreach ( $cands as $c => $dir_index ) {
 			if ( $found && $found['path'] === $c ) {
 				return array(
@@ -162,8 +171,8 @@ class Stasimo_Server {
 					'etag'      => '"' . $found['hash'] . '"',
 				);
 			}
-			if ( ! self::is_code( $c ) ) {
-				$file = self::media_file( $m, $c );
+			if ( ! in_array( $c, $in_db, true ) ) {
+				$file = self::disk_file( $m, $build, $c );
 				if ( $file ) {
 					return array(
 						'path'      => $c,
@@ -180,25 +189,16 @@ class Stasimo_Server {
 	}
 
 	/**
-	 * Whether a path is a code file (stored in the database).
+	 * Absolute path of a file of the live build on disk, or null.
 	 *
-	 * @param string $path File path.
-	 * @return bool
-	 */
-	public static function is_code( $path ) {
-		return ! Stasimo_Store::is_media( $path );
-	}
-
-	/**
-	 * Absolute path of a media file of the live build, or null.
-	 *
-	 * @param array  $m   Mount.
-	 * @param string $rel Path inside the build.
+	 * @param array  $m     Mount.
+	 * @param string $build Build id.
+	 * @param string $rel   Path inside the build.
 	 * @return string|null
 	 */
-	private static function media_file( array $m, $rel ) {
-		$build = Stasimo_Store::current( $m['slug'] );
-		$base  = '' === $build ? false : realpath( Stasimo_Store::media_dir( $m['slug'], $build ) );
+	private static function disk_file( array $m, $build, $rel ) {
+		$dir  = Stasimo_Store::build_dir( $m['slug'], $build );
+		$base = '' === $dir ? false : realpath( $dir );
 		if ( false === $base ) {
 			return null;
 		}
@@ -214,7 +214,10 @@ class Stasimo_Server {
 	 * @return string
 	 */
 	private static function html( array $m, array $found ) {
-		return (string) Stasimo_Store::body( $m['slug'], $found['path'] );
+		if ( null === $found['file'] ) {
+			return (string) Stasimo_Store::body( $m['slug'], $found['path'] );
+		}
+		return (string) Stasimo_Files::fs()->get_contents( $found['file'] );
 	}
 
 	/**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Deploys a build from a zip file or folder: code into the database, media into the uploads folder, then re-indexes.
+ * Deploys a build from a zip file or folder into the uploads folder (code into the database if the mount stores it there), then re-indexes.
  *
  * @package StaticSiteMount
  */
@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Deploys a build from a zip file or folder: code into the database, media into the uploads folder, then re-indexes.
+ * Deploys a build from a zip file or folder into the uploads folder (code into the database if the mount stores it there), then re-indexes.
  */
 class Stasimo_Deployer {
 
@@ -147,18 +147,19 @@ class Stasimo_Deployer {
 			return new WP_Error( 'stasimo_noindex', __( 'The build has no index.html at its top level, nothing was changed.', 'stasimo-static-site-mount' ) );
 		}
 
-		// Code files go into the database. Only media files are written to the plugin's uploads folder; nothing is extracted as a whole.
-		$build  = Stasimo_Store::new_build();
-		$max_db = Stasimo_Store::max_db_file();
-		$media  = self::media_dir( $m, $build );
-		if ( is_wp_error( $media ) ) {
+		// Files are written one by one into the build's folder in uploads, or, for a mount that stores its build in the database,
+		// code into the database and only media into that folder. Nothing is extracted as a whole.
+		$build  = Stasimo_Store::new_build( ! empty( $m['store_db'] ) );
+		$max_db = Stasimo_Store::build_in_db( $build ) ? Stasimo_Store::max_db_file() : 0;
+		$dir    = self::build_dir( $m, $build );
+		if ( is_wp_error( $dir ) ) {
 			$zip->close();
-			return $media;
+			return $dir;
 		}
 		foreach ( $rels as $i => $rel ) {
 			$st = $zip->statIndex( $i );
-			if ( Stasimo_Store::is_media( $rel ) ) {
-				$ok = self::copy_media( $media, $rel, 'zip://' . $zip_path . '#' . $zip->getNameIndex( $i ), $zip, $i );
+			if ( ! Stasimo_Store::in_db( $build, $rel ) ) {
+				$ok = self::copy_file( $dir, $rel, 'zip://' . $zip_path . '#' . $zip->getNameIndex( $i ), $zip, $i );
 			} elseif ( (int) $st['size'] > $max_db ) {
 				$ok = self::too_big( $rel, $max_db );
 			} else {
@@ -208,16 +209,16 @@ class Stasimo_Deployer {
 			$files[ $rel ] = $f;
 		}
 
-		$build  = Stasimo_Store::new_build();
-		$max_db = Stasimo_Store::max_db_file();
-		$media  = self::media_dir( $m, $build );
-		if ( is_wp_error( $media ) ) {
-			return $media;
+		$build  = Stasimo_Store::new_build( ! empty( $m['store_db'] ) );
+		$max_db = Stasimo_Store::build_in_db( $build ) ? Stasimo_Store::max_db_file() : 0;
+		$dir    = self::build_dir( $m, $build );
+		if ( is_wp_error( $dir ) ) {
+			return $dir;
 		}
 		$fs = Stasimo_Files::fs();
 		foreach ( $files as $rel => $f ) {
-			if ( Stasimo_Store::is_media( $rel ) ) {
-				$ok = self::copy_media( $media, $rel, $f->getPathname() );
+			if ( ! Stasimo_Store::in_db( $build, $rel ) ) {
+				$ok = self::copy_file( $dir, $rel, $f->getPathname() );
 			} elseif ( (int) $f->getSize() > $max_db ) {
 				$ok = self::too_big( $rel, $max_db );
 			} else {
@@ -232,15 +233,15 @@ class Stasimo_Deployer {
 	}
 
 	/**
-	 * Media folder of a new build inside the plugin's uploads folder.
+	 * Folder of a new build inside the plugin's uploads folder.
 	 *
 	 * @param array  $m     Mount.
 	 * @param string $build Build id.
 	 * @return string|WP_Error
 	 */
-	private static function media_dir( array $m, $build ) {
+	private static function build_dir( array $m, $build ) {
 		Stasimo_Mounts::prepare_base_dir();
-		$dir = Stasimo_Store::media_dir( $m['slug'], $build );
+		$dir = Stasimo_Store::build_dir( $m['slug'], $build );
 		if ( '' === $dir || ! wp_mkdir_p( $dir ) ) {
 			return new WP_Error( 'stasimo_mkdir', __( 'Could not create a folder in the uploads directory.', 'stasimo-static-site-mount' ) );
 		}
@@ -248,17 +249,17 @@ class Stasimo_Deployer {
 	}
 
 	/**
-	 * Copy one media file into the media folder of a build, from a source folder or straight out of the archive (zip:// stream).
+	 * Copy one file into the folder of a build, from a source folder or straight out of the archive (zip:// stream).
 	 * A copy streams the file, so a large video does not count against the memory limit.
 	 *
-	 * @param string          $dir  Media folder of the build.
+	 * @param string          $dir  Folder of the build.
 	 * @param string          $rel  Checked path inside the build.
 	 * @param string          $from Source path or zip:// URL.
 	 * @param ZipArchive|null $zip  Open archive, used when the entry name cannot be addressed as a zip:// URL.
 	 * @param int             $i    Index of the entry in the archive.
 	 * @return true|WP_Error
 	 */
-	private static function copy_media( $dir, $rel, $from, $zip = null, $i = 0 ) {
+	private static function copy_file( $dir, $rel, $from, $zip = null, $i = 0 ) {
 		$dest = $dir . '/' . $rel;
 		$fail = new WP_Error( 'stasimo_write', sprintf( /* translators: %s file name */ __( 'Could not write %s.', 'stasimo-static-site-mount' ), $rel ) );
 		if ( ! wp_mkdir_p( dirname( $dest ) ) ) {
