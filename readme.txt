@@ -2,9 +2,9 @@
 Contributors: jfwenisch
 Tags: static site, documentation, docusaurus, mkdocs, seo
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,32 @@ Create an Application Password and POST the zipped build to `/wp-json/stasimo/v1
 The complete source, the logo and banner generators and the Docker test setup are on GitHub: https://github.com/wenisch-tech/wordpress-static-site-mount
 
 == Changelog ==
+
+= 0.1.0 =
+## 0.1.0 (2026-12-10)
+
+
+### Features
+
+* initial commit ([cbc2fb9](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/cbc2fb943374f52aec417bf24a620a5bcf57c2c3))
+* restructure ([201aba6](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/201aba631d25947f285faa2e86b66a835ba1e324))
+* security updates ([a74688a](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/a74688a559de97b73fa1c14e10dcd7d68b3cb08d))
+* updated / refactored naming ([3755a57](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/3755a572a2d4c41b7a89785fc8275db832b76ce0))
+
+
+### Bug Fixes
+
+* added comments to function and removed native readFile() call ([86b3a18](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/86b3a180af61f0ad3873006872b044a906f4153f))
+* ensure proper paths ([d5683e2](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/d5683e2e3d7c1874534b547254824db115fd0ee8))
+* fixed several things relating to writing files in incorrect locations ([9ce8328](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/9ce832843015d47e38ae83cceb3dfeab76b30cfe))
+* fixed update folder ([6629e5c](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/6629e5cedd781162cfe61e7fa8377ef4759c9875))
+* introduced trusted mode ([3356837](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/3356837e1bccb8c951233d39952ed07bf9ff5873))
+* several minor graphic fixes ([3bf4522](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/3bf4522e0d7935faebef9fb9434a76a179042651))
+* switch to wp methods for file handling ([f4295c3](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/f4295c360fe1ec4e4ac432a26b2b2ce07d7c3344))
+* switched upload mechanism ([c915905](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/c915905ff11849588ec83f14e472aeea0163c34a))
+* update pipeline ([7f34683](https://github.com/wenisch-tech/wordpress-static-site-mount/commit/7f3468353b474424b7631702310cc8e4eb3fb9bc))
+
+
 
 = 0.3.1 =
 * Builds are stored in the stasimo-static-site-mount folder of the uploads directory (resolved with wp_upload_dir()). No .htaccess or index.php is written.
