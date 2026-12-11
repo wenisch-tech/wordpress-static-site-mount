@@ -59,6 +59,8 @@ curl -fsS -u "$WP_USER:$WP_APP_PASSWORD" \
   "https://example.com/wp-json/stasimo/v1/mounts/my-project/deploy"
 ```
 
+For GitHub Actions there is a ready-made action, [wenisch-tech/stasimo-deploy-action](https://github.com/wenisch-tech/stasimo-deploy-action), that zips the build, optionally creates or updates the mount, and deploys it.
+
 There is a complete GitHub Actions job in [`examples/github-action-deploy.yml`](examples/github-action-deploy.yml). Send the file as multipart; PHP then keeps it on disk instead of in memory. A raw request body also works for small sites.
 
 The zip can have its files at the top level or inside one folder. If the build has no top-level `index.html`, or contains a file type that is not allowed (`.php`, for example), the deploy is refused and the live site stays as it was.
