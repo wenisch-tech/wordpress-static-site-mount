@@ -54,3 +54,7 @@ table.stasimo-table tr.stasimo-off .stasimo-name a { color: #787c82; }
 .stasimo-steps { counter-reset: stasimo; list-style: none; padding: 0; margin: 12px 0; }
 .stasimo-steps li { counter-increment: stasimo; position: relative; padding: 4px 0 10px 38px; }
 .stasimo-steps li::before { content: counter(stasimo); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: #2271b1; color: #fff; text-align: center; line-height: 26px; font-weight: 600; font-size: 13px; }
+.stasimo-docs-link { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+.stasimo-docs-link span { color: #50575e; }
+.stasimo-support { max-width: 760px; margin: 0 0 18px; padding: 10px 14px; background: #f0f6fc; border-left: 4px solid #2271b1; border-radius: 2px; }
+.stasimo-list { list-style: disc; padding-left: 22px; }

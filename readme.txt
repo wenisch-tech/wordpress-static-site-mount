@@ -21,9 +21,11 @@ By default pages are filtered: scripts, forms, frames and event handlers are rem
 * Title, meta description, canonical URL, Open Graph and Twitter tags are written for every page; Yoast SEO's duplicate tags are suppressed for mounted pages.
 * A sitemap for mounted pages is added to the Yoast sitemap index and robots.txt.
 * Deploy from CI: upload a zip to a REST endpoint; the live build is switched atomically and re-indexed. WP-CLI commands included.
-* Safe by default: allow-listed file types only, no dotfiles, no path traversal, zip-slip checks, code is never written to disk.
+* Safe by default: pages are filtered, allow-listed file types only, no dotfiles, no path traversal, zip-slip checks. Optionally keep the code files of a build in the database instead of the uploads folder.
 
-Works with any generator that outputs HTML files. A Docusaurus preset is included.
+Works with any generator that outputs HTML files. Presets for Docusaurus and MkDocs Material are included.
+
+The full documentation, with guides for Docusaurus and MkDocs, the GitHub Action for CI, the REST API and troubleshooting, is at https://wenisch.tech/solutions/stasimo/docs/ .
 
 == Installation ==
 
@@ -47,14 +49,14 @@ By default a mount is filtered: pages go through wp_kses() and their scripts are
 No. It makes no external requests and collects no personal data.
 
 = How do I deploy from GitHub Actions? =
-Create an Application Password and POST the zipped build to `/wp-json/stasimo/v1/mounts/<name>/deploy`. An example workflow is in the plugin's `examples` folder.
+Use the GitHub Action [wenisch-tech/stasimo-deploy-action](https://github.com/wenisch-tech/stasimo-deploy-action), or create an Application Password and POST the zipped build to `/wp-json/stasimo/v1/mounts/<name>/deploy`. An example workflow is in the plugin's `examples` folder.
 
 == Screenshots ==
 
-1. A Docusaurus site mounted inside the theme's header and footer.
+1. A documentation site mounted inside the theme's header and footer.
 2. The Mounts list with status, page count and enable/disable.
 3. Mount details: where it lives, look and feel, search engines, deploy commands and indexed pages.
-4. The About page with an environment check and the REST and WP-CLI reference.
+4. The About page with a link to the documentation, an environment check and the REST and WP-CLI reference.
 
 == Source code ==
 
