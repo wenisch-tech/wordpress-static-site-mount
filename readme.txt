@@ -4,7 +4,7 @@ Tags: static site, documentation, docusaurus, mkdocs, seo
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,16 @@ Use the GitHub Action [wenisch-tech/stasimo-deploy-action](https://github.com/we
 The complete source, the logo and banner generators and the Docker test setup are on GitHub: https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount
 
 == Changelog ==
+
+= 0.2.0 =
+## [0.2.0](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.1.1...v0.2.0) (2026-12-12)
+
+
+### Features
+
+* **admin:** documentation link and support note on About page ([5769735](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/commit/5769735ae3b4302e148fecb76cfc4ee974c1735c))
+
+
 
 = 0.1.1 =
 ### [0.1.1](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.1.0...v0.1.1) (2026-12-12)
