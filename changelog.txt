@@ -1,5 +1,16 @@
 == Changelog ==
 
+= 0.1.1 =
+### [0.1.1](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.1.0...v0.1.1) (2026-12-12)
+
+
+### Documentation
+
+* cleaner intro screenshot ([#5](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/issues/5)) ([b2c365d](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/commit/b2c365dd1287c0dcb44af7660ffd26b160aa53fa))
+* Docusaurus documentation site, deployed by Stasimo itself [skip ci] ([885f9cf](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/commit/885f9cfb8d986597ff511c53e12f48d79c54e268))
+
+
+
 = 0.1.0 =
 ## 0.1.0 (2026-12-10)
 
