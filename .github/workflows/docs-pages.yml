@@ -1,0 +1,68 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'docs-site/**', '.github/workflows/docs-pages.yml']
+  pull_request:
+    paths: ['docs/**', 'docs-site/**', '.github/workflows/docs-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Install
+        working-directory: docs-site
+        run: npm ci
+      - name: Build (fails on broken links)
+        working-directory: docs-site
+        run: npm run build
+
+  # The documentation is served by the plugin itself, on wenisch.tech.
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Install
+        working-directory: docs-site
+        run: npm ci
+      - name: Build for wenisch.tech
+        working-directory: docs-site
+        env:
+          DOCS_URL: ${{ secrets.WP_URL }}
+          DOCS_BASE_URL: /solutions/stasimo/docs/
+        run: npm run build -- --out-dir build-wenisch
+      - name: Deploy to wenisch.tech
+        uses: wenisch-tech/stasimo-deploy-action@v1
+        with:
+          url: ${{ secrets.WP_URL }}
+          user: ${{ secrets.WP_USER }}
+          app-password: ${{ secrets.WP_APP_PASSWORD }}
+          mount: stasimo
+          path: docs-site/build-wenisch
+          prefix: solutions/stasimo/docs
+          preset: docusaurus
+          trusted: 'true'
+          header-offset: '61'
+          host-theme-key: wenisch-theme
