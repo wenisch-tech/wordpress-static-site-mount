@@ -8,7 +8,7 @@ Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Serve a built static site (Docusaurus, MkDocs, Hugo, plain HTML) inside your theme, with SEO tags and sitemap, and deploy it from CI.
+Mount a built static site (Docusaurus, MkDocs, Hugo, plain HTML) inside your theme, with SEO tags and a sitemap, and deploy it from CI.
 
 == Description ==
 
@@ -22,6 +22,18 @@ By default pages are filtered: scripts, forms, frames and event handlers are rem
 * A sitemap for mounted pages is added to the Yoast sitemap index and robots.txt.
 * Deploy from CI: upload a zip to a REST endpoint; the live build is switched atomically and re-indexed. WP-CLI commands included.
 * Safe by default: pages are filtered, allow-listed file types only, no dotfiles, no path traversal, zip-slip checks. Optionally keep the code files of a build in the database instead of the uploads folder.
+
+= Typical uses =
+
+* Publish the product documentation of your software at `/docs/my-product/` on your company site, built from the same repository as the code.
+* Keep several projects side by side, each with its own mount: `/docs/api/`, `/docs/handbook/`, `/docs/app/`.
+* Serve a landing page or a campaign site made with a static generator without a second web server.
+
+= How it works =
+
+1. Build your static site with the mount prefix as its base URL.
+2. Add a mount under Static Sites > Mounts (or with WP-CLI).
+3. Deploy the zipped build with the REST API, WP-CLI or the GitHub Action. The new build goes live atomically and its pages are indexed.
 
 Works with any generator that outputs HTML files. Presets for Docusaurus and MkDocs Material are included.
 
