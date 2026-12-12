@@ -29,7 +29,7 @@ WordPress 5.9, PHP 7.4 with the zip extension (needed for deploys), pretty perma
 
 ## Install
 
-Download the zip from the releases page, upload it under Plugins, Add New, Upload Plugin, and activate it. There is no release yet, so for now: copy this folder to `wp-content/plugins/stasimo-static-site-mount/`.
+Install it from the WordPress plugin directory (recommended): in wp-admin open Plugins, Add New, search for Stasimo, then Install Now and Activate. Or open the [plugin page on WordPress.org](https://wordpress.org/plugins/stasimo-static-site-mount/). Optionally download the zip from the [releases page](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/releases) and upload it under Plugins, Add New, Upload Plugin.
 
 ## Set up a mount
 
