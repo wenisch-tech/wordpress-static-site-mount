@@ -14,6 +14,9 @@ class Stasimo_Admin {
 
 	const PAGE       = 'stasimo';
 	const PAGE_ABOUT = 'stasimo-about';
+	const DOCS_URL   = 'https://wenisch.tech/solutions/stasimo/docs/';
+	const REPO_URL   = 'https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount';
+	const REVIEW_URL = 'https://wordpress.org/support/plugin/stasimo-static-site-mount/reviews/#new-post';
 
 	/**
 	 * Register the menu, the stylesheet, the form handlers and the plugin action link.
@@ -26,6 +29,21 @@ class Stasimo_Admin {
 		add_action( 'admin_post_stasimo_toggle', array( __CLASS__, 'toggle' ) );
 		add_action( 'admin_post_stasimo_delete', array( __CLASS__, 'delete' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( STASIMO_FILE ), array( __CLASS__, 'links' ) );
+		add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
+	}
+
+	/**
+	 * Add a Documentation link to this plugin's row on the Plugins screen.
+	 *
+	 * @param string[] $meta Existing row meta links.
+	 * @param string   $file Plugin file of the row.
+	 * @return string[]
+	 */
+	public static function row_meta( $meta, $file ) {
+		if ( plugin_basename( STASIMO_FILE ) === $file ) {
+			$meta[] = '<a href="' . esc_url( self::DOCS_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Documentation', 'stasimo-static-site-mount' ) . '</a>';
+		}
+		return $meta;
 	}
 
 	/* ------------------------------------------------------------------ menu */
@@ -627,6 +645,23 @@ class Stasimo_Admin {
 			</div>
 			<p class="stasimo-sub"><?php esc_html_e( 'Publish a built static site (Docusaurus, MkDocs, Hugo, plain HTML) at a URL of this WordPress site, inside your theme\'s header and footer, with SEO tags and sitemap entries, and deploy it from CI with one request.', 'stasimo-static-site-mount' ); ?></p>
 
+			<p class="stasimo-docs-link">
+				<a class="button button-primary" href="<?php echo esc_url( self::DOCS_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Read the documentation', 'stasimo-static-site-mount' ); ?></a>
+				<span><?php esc_html_e( 'Installation, guides for Docusaurus and MkDocs, the GitHub Action, the REST API and troubleshooting.', 'stasimo-static-site-mount' ); ?></span>
+			</p>
+
+			<div class="stasimo-support">
+				<strong><?php esc_html_e( 'Enjoying Stasimo?', 'stasimo-static-site-mount' ); ?></strong>
+				<?php
+				printf(
+					/* translators: 1: link to the GitHub repository, 2: link to the WordPress.org review form */
+					esc_html__( 'A %1$s or a %2$s helps a lot: it supports the author and keeps regular updates coming. Thank you!', 'stasimo-static-site-mount' ),
+					'<a href="' . esc_url( self::REPO_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'star on GitHub', 'stasimo-static-site-mount' ) . '</a>',
+					'<a href="' . esc_url( self::REVIEW_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'review on WordPress.org', 'stasimo-static-site-mount' ) . '</a>'
+				);
+				?>
+			</div>
+
 			<h2><?php esc_html_e( 'How it works', 'stasimo-static-site-mount' ); ?></h2>
 			<ol class="stasimo-steps">
 				<li><strong><?php esc_html_e( 'Build with the right base URL.', 'stasimo-static-site-mount' ); ?></strong> <?php esc_html_e( 'JavaScript apps embed their base path, so build the site for the URL you will mount it at.', 'stasimo-static-site-mount' ); ?></li>
@@ -656,7 +691,7 @@ class Stasimo_Admin {
 				<thead><tr><th><?php esc_html_e( 'Request', 'stasimo-static-site-mount' ); ?></th><th><?php esc_html_e( 'Purpose', 'stasimo-static-site-mount' ); ?></th></tr></thead>
 				<tbody>
 					<tr><td><code>GET /wp-json/stasimo/v1/mounts</code></td><td><?php esc_html_e( 'List mounts, page counts and last index time.', 'stasimo-static-site-mount' ); ?></td></tr>
-					<tr><td><code>PUT /wp-json/stasimo/v1/mounts/&lt;name&gt;</code></td><td><?php esc_html_e( 'Create or update a mount (JSON: prefix, preset, header_offset, host_theme_key, enabled).', 'stasimo-static-site-mount' ); ?></td></tr>
+					<tr><td><code>PUT /wp-json/stasimo/v1/mounts/&lt;name&gt;</code></td><td><?php esc_html_e( 'Create or update a mount (JSON: prefix, preset, header_offset, host_theme_key, hide, remove, title_suffix, sitemap, noindex, trusted, store_db, enabled). Omitted fields are reset to their defaults, except enabled, trusted and store_db.', 'stasimo-static-site-mount' ); ?></td></tr>
 					<tr><td><code>POST /wp-json/stasimo/v1/mounts/&lt;name&gt;/deploy</code></td><td><?php esc_html_e( 'Replace the folder with an uploaded zip and re-index. Send multipart field "file".', 'stasimo-static-site-mount' ); ?></td></tr>
 					<tr><td><code>POST /wp-json/stasimo/v1/mounts/&lt;name&gt;/reindex</code></td><td><?php esc_html_e( 'Rebuild the page index (titles, descriptions, sitemap) of the live build.', 'stasimo-static-site-mount' ); ?></td></tr>
 				</tbody>
@@ -664,12 +699,12 @@ class Stasimo_Admin {
 
 			<h2>WP-CLI</h2>
 			<pre class="stasimo-code">wp stasimo list
-wp stasimo add &lt;name&gt; --prefix=docs/my-project --preset=docusaurus
+wp stasimo add &lt;name&gt; --prefix=docs/my-project --preset=docusaurus --trusted
 wp stasimo deploy &lt;name&gt; build.zip   # or a folder
 wp stasimo reindex [&lt;name&gt;]</pre>
 
 			<h2><?php esc_html_e( 'Good to know', 'stasimo-static-site-mount' ); ?></h2>
-			<ul style="list-style:disc;padding-left:22px">
+			<ul class="stasimo-list">
 				<li><?php esc_html_e( 'Only allow-listed file types are served (no PHP, no dotfiles), and archives are checked for unsafe paths. A refused deploy leaves the live site untouched.', 'stasimo-static-site-mount' ); ?></li>
 				<li><?php esc_html_e( 'The generator\'s CSS and your theme\'s CSS share one page, so check headings and buttons after the first deploy.', 'stasimo-static-site-mount' ); ?></li>
 				<li><?php esc_html_e( 'Disabling a mount keeps its files and settings; its URLs show a normal 404.', 'stasimo-static-site-mount' ); ?></li>
@@ -681,7 +716,9 @@ wp stasimo reindex [&lt;name&gt;]</pre>
 
 			<h2><?php esc_html_e( 'Project', 'stasimo-static-site-mount' ); ?></h2>
 			<p>
-				<a href="https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount" target="_blank" rel="noopener"><?php esc_html_e( 'Source code and documentation on GitHub', 'stasimo-static-site-mount' ); ?></a><br>
+				<a href="<?php echo esc_url( self::DOCS_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Documentation', 'stasimo-static-site-mount' ); ?></a> &middot;
+				<a href="<?php echo esc_url( self::REPO_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Source code on GitHub', 'stasimo-static-site-mount' ); ?></a> &middot;
+				<a href="<?php echo esc_url( self::REPO_URL . '/issues' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Report a problem', 'stasimo-static-site-mount' ); ?></a><br>
 				<?php esc_html_e( 'Licensed under GPL-2.0-or-later. Made by Jean-Fabian Wenisch.', 'stasimo-static-site-mount' ); ?>
 			</p>
 		</div>
