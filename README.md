@@ -120,7 +120,7 @@ Files in the uploads directory are public, like any other upload, and can also b
 
 The plugin makes no outgoing requests and stores no personal data.
 
-Report vulnerabilities as a [private security advisory](https://github.com/wenisch-tech/wordpress-static-site-mount/security/advisories/new), not as a public issue.
+Report vulnerabilities as a [private security advisory](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/security/advisories/new), not as a public issue.
 
 ## Limitations
 

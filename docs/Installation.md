@@ -16,7 +16,7 @@ description: Install and activate Stasimo - Static Site Mount, and check that yo
 
 ## Install
 
-1. Download `stasimo-static-site-mount-<version>.zip` from the [releases page](https://github.com/wenisch-tech/wordpress-static-site-mount/releases).
+1. Download `stasimo-static-site-mount-<version>.zip` from the [releases page](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/releases).
 2. In wp-admin open **Plugins, Add New, Upload Plugin**, choose the zip and activate the plugin.
 3. A new top-level menu **Static Sites** appears with two pages: **Mounts** and **About**.
 

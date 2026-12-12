@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Stasimo - Static Site Mount
- * Plugin URI:        https://github.com/wenisch-tech/wordpress-static-site-mount
+ * Plugin URI:        https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount
  * Description:       Mount static site builds (Docusaurus, MkDocs, Hugo, plain HTML) at a URL path, wrapped in your theme's header and footer, with SEO tags and sitemap entries. Deploy from CI with one request.
  * Version:           0.1.0
  * Requires at least: 5.9

@@ -8,9 +8,9 @@ const config = {
   favicon: 'img/favicon.png',
   // Override through the environment for the sub-path the docs are mounted at.
   url: process.env.DOCS_URL || 'https://wenisch-tech.github.io',
-  baseUrl: process.env.DOCS_BASE_URL || '/wordpress-static-site-mount/',
+  baseUrl: process.env.DOCS_BASE_URL || '/wordpress-stasimo-static-site-mount/',
   organizationName: 'wenisch-tech',
-  projectName: 'wordpress-static-site-mount',
+  projectName: 'wordpress-stasimo-static-site-mount',
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'warn',
   trailingSlash: true,
@@ -39,7 +39,7 @@ const config = {
           path: '../docs',
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
-          editUrl: 'https://github.com/wenisch-tech/wordpress-static-site-mount/edit/main/docs/',
+          editUrl: 'https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/edit/main/docs/',
         },
         blog: false,
         theme: { customCss: './src/css/custom.css' },
@@ -56,7 +56,7 @@ const config = {
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Documentation' },
         {
-          href: 'https://github.com/wenisch-tech/wordpress-static-site-mount', position: 'right',
+          href: 'https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount', position: 'right',
           className: 'navbar-icon navbar-icon--github', 'aria-label': 'GitHub repository', title: 'GitHub repository',
         },
       ],
@@ -65,8 +65,8 @@ const config = {
       style: 'dark',
       copyright:
         'Stasimo - Static Site Mount is open-source software made in Germany, licensed under GPL-2.0-or-later.<br/>' +
-        '<a href="https://github.com/wenisch-tech/wordpress-static-site-mount">GitHub</a> · ' +
-        '<a href="https://github.com/wenisch-tech/wordpress-static-site-mount/issues/new">Report a bug</a>',
+        '<a href="https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount">GitHub</a> · ' +
+        '<a href="https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/issues/new">Report a bug</a>',
     },
     // Click an image to enlarge it.
     zoom: {

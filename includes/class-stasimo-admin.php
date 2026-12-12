@@ -681,7 +681,7 @@ wp stasimo reindex [&lt;name&gt;]</pre>
 
 			<h2><?php esc_html_e( 'Project', 'stasimo-static-site-mount' ); ?></h2>
 			<p>
-				<a href="https://github.com/wenisch-tech/wordpress-static-site-mount" target="_blank" rel="noopener"><?php esc_html_e( 'Source code and documentation on GitHub', 'stasimo-static-site-mount' ); ?></a><br>
+				<a href="https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount" target="_blank" rel="noopener"><?php esc_html_e( 'Source code and documentation on GitHub', 'stasimo-static-site-mount' ); ?></a><br>
 				<?php esc_html_e( 'Licensed under GPL-2.0-or-later. Made by Jean-Fabian Wenisch.', 'stasimo-static-site-mount' ); ?>
 			</p>
 		</div>

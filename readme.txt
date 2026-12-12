@@ -58,7 +58,7 @@ Create an Application Password and POST the zipped build to `/wp-json/stasimo/v1
 
 == Source code ==
 
-The complete source, the logo and banner generators and the Docker test setup are on GitHub: https://github.com/wenisch-tech/wordpress-static-site-mount
+The complete source, the logo and banner generators and the Docker test setup are on GitHub: https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount
 
 == Changelog ==
 
