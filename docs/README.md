@@ -55,4 +55,4 @@ WordPress 5.9 or newer, PHP 7.4 or newer with the zip extension (needed for depl
 
 ## Licence
 
-GPL v2 or later, like WordPress. The source is at [github.com/wenisch-tech/wordpress-static-site-mount](https://github.com/wenisch-tech/wordpress-static-site-mount).
+GPL v2 or later, like WordPress. The source is at [github.com/wenisch-tech/wordpress-stasimo-static-site-mount](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount).

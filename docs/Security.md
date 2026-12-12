@@ -43,4 +43,4 @@ The plugin makes no outgoing requests and stores no personal data.
 
 ## Report a vulnerability
 
-Please report vulnerabilities as a [private security advisory](https://github.com/wenisch-tech/wordpress-static-site-mount/security/advisories/new), not as a public issue.
+Please report vulnerabilities as a [private security advisory](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/security/advisories/new), not as a public issue.

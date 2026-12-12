@@ -5,7 +5,7 @@ description: Run the plugin's test environment, build the zip and understand the
 
 # Development
 
-The source is at [github.com/wenisch-tech/wordpress-static-site-mount](https://github.com/wenisch-tech/wordpress-static-site-mount). Pull requests are welcome; follow the WordPress coding standards.
+The source is at [github.com/wenisch-tech/wordpress-stasimo-static-site-mount](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount). Pull requests are welcome; follow the WordPress coding standards.
 
 ## Test environment
 
