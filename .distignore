@@ -13,3 +13,5 @@ assets/*.png
 assets/*.gif
 *.zip
 node_modules
+docs
+docs-site

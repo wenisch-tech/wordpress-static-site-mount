@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - '**'
+    # Documentation changes do not make a plugin release; docs-pages.yml deploys them.
+    paths-ignore:
+      - 'docs/**'
+      - 'docs-site/**'
+      - '.github/workflows/docs-pages.yml'
   pull_request:
     branches:
       - '**'
@@ -84,7 +89,7 @@ jobs:
       - name: PHP lint
         run: |
           set -euo pipefail
-          find . -name '*.php' -not -path './tests/*' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+          find . -name '*.php' -not -path './tests/*' -not -path './.git/*' -not -path './docs-site/*' -print0 | xargs -0 -n1 php -l
 
       - name: Build plugin ZIP
         env:
