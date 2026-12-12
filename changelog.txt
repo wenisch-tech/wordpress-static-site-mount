@@ -1,5 +1,15 @@
 == Changelog ==
 
+= 0.3.0 =
+## [0.3.0](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.2.0...v0.3.0) (2026-12-12)
+
+
+### Features
+
+* **release:** publish to WordPress.org SVN and expand the plugin description ([8e25212](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/commit/8e25212ac1798d690c422b3ba0b62ab833512748))
+
+
+
 = 0.2.0 =
 ## [0.2.0](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.1.1...v0.2.0) (2026-12-12)
 
@@ -53,5 +63,3 @@
 * Removed the per-mount folder option and the stasimo_base_dir and stasimo_allow_external_dirs filters.
 * Deleting the plugin removes its table, options and build folder.
 
-= 0.3.0 =
-* First public release.

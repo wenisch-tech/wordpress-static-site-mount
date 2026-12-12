@@ -4,7 +4,7 @@ Tags: static site, documentation, docusaurus, mkdocs, seo
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,16 @@ The complete source, the logo and banner generators and the Docker test setup ar
 
 == Changelog ==
 
+= 0.3.0 =
+## [0.3.0](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.2.0...v0.3.0) (2026-12-12)
+
+
+### Features
+
+* **release:** publish to WordPress.org SVN and expand the plugin description ([8e25212](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/commit/8e25212ac1798d690c422b3ba0b62ab833512748))
+
+
+
 = 0.2.0 =
 ## [0.2.0](https://github.com/wenisch-tech/wordpress-stasimo-static-site-mount/compare/v0.1.1...v0.2.0) (2026-12-12)
 
@@ -129,5 +139,3 @@ The complete source, the logo and banner generators and the Docker test setup ar
 * Removed the per-mount folder option and the stasimo_base_dir and stasimo_allow_external_dirs filters.
 * Deleting the plugin removes its table, options and build folder.
 
-= 0.3.0 =
-* First public release.
